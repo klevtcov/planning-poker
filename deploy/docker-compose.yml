@@ -1,0 +1,26 @@
+# Прод planning-poker: один контейнер — статика (serve :3000) + Firestore-эмулятор (:8080).
+# Запуск из этой папки: docker compose up -d --build
+#
+# Наружу порты не публикуем: TLS и маршрутизацию делает внешний Caddy tripkitty
+# (pp.trip-kitty.ru → planning_poker_web) по общей docker-сети `web`.
+# Сеть создаётся вручную ДО первого запуска: docker network create web
+
+name: planning-poker
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: planning_poker_web
+    restart: unless-stopped
+    environment:
+      # Firestore-эмулятор — Java-процесс; ограничиваем heap, VPS маленький
+      JAVA_TOOL_OPTIONS: -Xmx512m
+    mem_limit: 768m
+    networks: [web]
+
+networks:
+  web:
+    external: true
+    name: web

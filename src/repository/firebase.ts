@@ -25,7 +25,13 @@ if (process.env.VITE_USE_FIRESTORE_EMULATOR === 'true') {
   console.log('Using Firestore Emulator');
   // application host name
   const emulatorHost = window.location.hostname;
-  db.useEmulator(emulatorHost, 8080); // Point to the Firestore Emulator
+  const emulatorPort = Number(process.env.VITE_FB_EMULATOR_PORT || 8080);
+  db.useEmulator(emulatorHost, emulatorPort); // Point to the Firestore Emulator
+  // Self-hosted behind an HTTPS reverse proxy on the same origin: enable SSL
+  // after useEmulator (settings() still applies before the first request).
+  if (process.env.VITE_FB_EMULATOR_SSL === 'true') {
+    db.settings({ ssl: true, experimentalAutoDetectLongPolling: true });
+  }
 }
 
 export const addGameToStore = async (gameId: string, data: any) => {
