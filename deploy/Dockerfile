@@ -21,13 +21,12 @@ ENV VITE_FB_API_KEY=demo \
     VITE_FB_EMULATOR_SSL=true
 RUN yarn build
 
-# Рантайм: Firestore-эмулятор (Java) + статика через serve
+# Рантайм: Firestore-эмулятор (standalone jar, без firebase-tools) + статика
 FROM node:20-alpine
-RUN apk add --no-cache openjdk21
-RUN npm install -g firebase-tools serve
+RUN apk add --no-cache openjdk21-jre-headless
+RUN npm install -g serve
 WORKDIR /app
 COPY --from=build /app/build /app/build
-COPY firebase.json /app/firebase.json
-COPY firebase-emulators /app/firebase-emulators
+COPY firebase-emulators/cloud-firestore-emulator-v1.19.8.jar /app/firestore-emulator.jar
 EXPOSE 3000 8080
-CMD ["sh", "-c", "firebase emulators:start --only firestore --project demo & npx serve -s build -l 3000"]
+CMD ["sh", "-c", "java -jar /app/firestore-emulator.jar --host=0.0.0.0 --port=8080 & npx serve -s build -l 3000"]
