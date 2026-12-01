@@ -23,15 +23,17 @@ db.settings({ experimentalAutoDetectLongPolling: true });
 // Use Firestore Emulator if the environment variable is set
 if (process.env.VITE_USE_FIRESTORE_EMULATOR === 'true') {
   console.log('Using Firestore Emulator');
-  // application host name
   const emulatorHost = window.location.hostname;
   const emulatorPort = Number(process.env.VITE_FB_EMULATOR_PORT || 8080);
-  db.useEmulator(emulatorHost, emulatorPort); // Point to the Firestore Emulator
-  // Self-hosted behind an HTTPS reverse proxy on the same origin: enable SSL
-  // after useEmulator (settings() still applies before the first request).
-  if (process.env.VITE_FB_EMULATOR_SSL === 'true') {
-    db.settings({ ssl: true, experimentalAutoDetectLongPolling: true });
-  }
+  const emulatorSsl = process.env.VITE_FB_EMULATOR_SSL === 'true';
+  // v8 settings() rebuilds the whole config from defaults on every call, so
+  // host and ssl must go in ONE call — useEmulator() would reset ssl to false,
+  // and a separate settings({ssl:true}) would reset host back to googleapis.
+  db.settings({
+    host: `${emulatorHost}:${emulatorPort}`,
+    ssl: emulatorSsl,
+    experimentalAutoDetectLongPolling: true,
+  });
 }
 
 export const addGameToStore = async (gameId: string, data: any) => {
