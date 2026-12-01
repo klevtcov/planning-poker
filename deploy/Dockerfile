@@ -23,7 +23,7 @@ RUN yarn build
 
 # Рантайм: Firestore-эмулятор (Java) + статика через serve
 FROM node:20-alpine
-RUN apk add --no-cache openjdk17
+RUN apk add --no-cache openjdk21
 RUN npm install -g firebase-tools serve
 WORKDIR /app
 COPY --from=build /app/build /app/build
